@@ -8,7 +8,7 @@ without acute CoCl₂ exposure, plus qPCR validation.
 ## Data
 
 - Raw reads: NCBI GEO [GSE333535](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE333535)
-- Archived copy of this repository: Zenodo, https://doi.org/10.5281/zenodo.XXXXXXXX
+- Archived copy of this repository: Zenodo, https://doi.org/10.5281/zenodo.24870359
 - `data/`: count matrix, sample metadata, annotation tables, qPCR plate exports
 - `outputs/`: the tables and panels behind each figure
 

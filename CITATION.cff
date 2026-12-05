@@ -40,8 +40,9 @@ keywords:
   - mitochondrial retrograde signaling
 license: MIT
 license-url: 'https://opensource.org/licenses/MIT'
-version: 1.0.0
-date-released: '2026-07-26'
+version: 3.0
+doi: 10.5281/zenodo.24870359
+date-released: '2026-12-05'
 references:
   - type: article
     title: >-
