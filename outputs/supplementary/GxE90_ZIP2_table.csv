@@ -1,0 +1,91 @@
+gene_symbol,gene,ZIP2_target,N2_resp,argk2_resp,GxT,baseline,baseline_padj,treated_state,treated_padj,class,treated_state_call,retained_fraction
+T16G1.5,T16G1.5,True,4.143,0.336,-3.602,4.013,0.0,0.139,0.634,sub-additive,level with N2 (ns),0.081
+Y58A7A.4,Y58A7A.4,True,5.54,1.948,-3.511,3.331,0.0,-0.084,0.804,sub-additive,level with N2 (ns),0.352
+Y58A7A.5,Y58A7A.5,True,7.424,4.071,-3.27,3.033,0.0,-0.11,0.72,sub-additive,level with N2 (ns),0.548
+C49G7.7,C49G7.7,True,6.8,3.439,-3.214,3.281,0.0,0.015,0.979,sub-additive,level with N2 (ns),0.506
+Y58A7A.3,Y58A7A.3,True,4.676,1.573,-3.02,2.646,0.0,-0.205,0.408,sub-additive,level with N2 (ns),0.336
+C45B11.2,C45B11.2,True,4.42,0.585,-3.004,3.483,0.0,0.049,0.887,sub-additive,level with N2 (ns),0.132
+F43C1.7,F43C1.7,True,6.401,3.207,-2.996,2.374,0.0,-0.201,0.457,sub-additive,level with N2 (ns),0.501
+Y39G10AR.6,ugt-31,True,2.296,-0.381,-2.741,3.157,0.0,0.278,0.155,sub-additive,level with N2 (ns),-0.166
+Y39A3A.4,Y39A3A.4,True,3.797,0.909,-2.667,2.834,0.0,0.05,0.913,sub-additive,level with N2 (ns),0.239
+Y47D3A.2,fbxa-128,True,2.852,0.106,-2.65,2.43,0.0,-0.083,0.809,sub-additive,level with N2 (ns),0.037
+Y49C4A.8,ugt-29,True,3.603,0.98,-2.582,2.649,0.0,0.041,0.914,sub-additive,level with N2 (ns),0.272
+C49G7.12,C49G7.12,True,4.754,2.113,-2.488,3.279,0.0,0.347,0.175,sub-additive,level with N2 (ns),0.444
+C10C5.2,fbxc-58,True,5.521,2.935,-2.454,2.221,0.0,-0.1,0.76,sub-additive,level with N2 (ns),0.532
+Y17D7B.3,Y17D7B.3,True,5.371,2.913,-2.202,1.831,0.0,-0.107,0.731,sub-additive,level with N2 (ns),0.542
+C49G7.5,irg-2,True,5.999,3.742,-2.162,1.053,0.0,-0.823,0.001,sub-additive,below N2 (sig),0.624
+C06B3.7,C06B3.7,True,5.731,3.465,-2.157,1.156,0.0,-0.713,0.005,sub-additive,below N2 (sig),0.604
+C16A3.7,nfx-1,True,3.82,1.675,-2.085,1.313,0.0,-0.638,0.0,sub-additive,below N2 (sig),0.438
+K09D9.1,K09D9.1,True,5.419,3.252,-1.941,1.619,0.0,-0.1,0.755,sub-additive,level with N2 (ns),0.6
+T21E8.1,pgp-6,True,3.615,1.715,-1.83,1.706,0.0,-0.073,0.827,sub-additive,level with N2 (ns),0.475
+C49G7.10,C49G7.10,True,5.426,3.545,-1.823,1.555,0.0,-0.162,0.507,sub-additive,level with N2 (ns),0.653
+E03H4.8,E03H4.8,True,3.115,1.325,-1.758,1.973,0.0,0.132,0.593,sub-additive,level with N2 (ns),0.425
+F08F3.7,cyp-14A5,True,3.247,1.522,-1.684,1.945,0.0,0.181,0.36,sub-additive,level with N2 (ns),0.469
+ZC47.14,fbxa-37,True,3.5,1.691,-1.651,1.082,0.001,-0.238,0.366,sub-additive,level with N2 (ns),0.483
+R11G11.2,nhr-58,True,1.347,-0.013,-1.338,1.582,0.0,0.071,0.844,sub-additive,level with N2 (ns),-0.01
+E02C12.8,E02C12.8,True,2.244,0.726,-1.328,1.28,0.0,-0.033,0.951,sub-additive,level with N2 (ns),0.324
+C49A9.8,ugt-24,True,2.0,0.665,-1.032,1.08,0.001,0.0,1.0,sub-additive,level with N2 (ns),0.332
+ZC47.13,fbxa-50,True,2.896,1.527,-0.965,1.886,0.0,0.288,0.277,sub-additive,level with N2 (ns),0.527
+K10G6.4,cank-26,False,2.884,-0.321,-3.994,2.899,0.012,-0.085,0.696,sub-additive,level with N2 (ns),-0.111
+T22B7.7,T22B7.7,False,0.092,-3.134,-3.654,2.197,0.045,-0.103,0.599,sub-additive,level with N2 (ns),-34.076
+B0284.2,pals-27,False,4.74,0.319,-3.544,2.838,0.003,-0.076,0.764,sub-additive,level with N2 (ns),0.067
+T21E8.2,pgp-7,False,4.601,0.324,-3.492,2.541,0.002,-0.122,0.606,sub-additive,level with N2 (ns),0.07
+R10D12.17,srw-145,False,2.35,-0.196,-2.841,2.611,0.002,-0.036,0.926,sub-additive,level with N2 (ns),-0.083
+K11H12.3,K11H12.3,False,4.241,1.481,-2.444,2.333,0.0,-0.036,0.944,sub-additive,level with N2 (ns),0.349
+K08D8.4,K08D8.4,False,3.609,1.241,-2.227,0.742,0.01,-1.259,0.0,sub-additive,below N2 (sig),0.344
+C25D7.5,C25D7.5,False,4.96,2.751,-2.102,1.454,0.0,-0.338,0.16,sub-additive,level with N2 (ns),0.555
+K11H12.4,K11H12.4,False,4.504,2.369,-2.017,1.619,0.0,-0.166,0.553,sub-additive,level with N2 (ns),0.526
+C10H11.4,ugt-28,False,4.134,2.085,-1.994,1.419,0.0,-0.409,0.031,sub-additive,below N2 (sig),0.504
+C10C5.3,C10C5.3,False,2.112,0.024,-1.986,2.137,0.0,0.022,0.967,sub-additive,level with N2 (ns),0.011
+C29F9.4,pals-24,False,1.048,-0.869,-1.977,2.22,0.0,0.116,0.695,sub-additive,level with N2 (ns),-0.829
+C31A11.7,oac-7,False,2.945,0.757,-1.968,2.358,0.0,0.142,0.627,sub-additive,level with N2 (ns),0.257
+T24A6.7,T24A6.7,False,4.479,2.137,-1.939,1.96,0.0,-0.012,0.983,sub-additive,level with N2 (ns),0.477
+T12B5.10,fbxa-60,False,3.445,1.394,-1.92,1.07,0.0,-0.583,0.013,sub-additive,below N2 (sig),0.405
+F17C11.11,F17C11.11,False,4.61,2.68,-1.903,1.212,0.0,-0.564,0.001,sub-additive,below N2 (sig),0.581
+C07G3.2,irg-1,False,5.699,3.746,-1.862,1.685,0.0,-0.089,0.782,sub-additive,level with N2 (ns),0.657
+T24E12.5,rcd-1,False,5.085,3.151,-1.809,0.094,0.851,-1.574,0.0,sub-additive,below N2 (sig),0.62
+T16G1.6,T16G1.6,False,1.019,-0.453,-1.761,1.127,0.048,-0.119,0.67,sub-additive,level with N2 (ns),-0.444
+F15B9.6,F15B9.6,False,1.271,-0.363,-1.745,2.46,0.0,0.419,0.077,sub-additive,level with N2 (ns),-0.285
+T06E6.5,fbxa-135,False,1.175,-0.274,-1.681,2.893,0.0,0.149,0.548,sub-additive,level with N2 (ns),-0.233
+Y57G11C.32,talp-3,False,0.098,-1.504,-1.657,1.343,0.01,-0.073,0.826,sub-additive,level with N2 (ns),-15.343
+C33D9.13,C33D9.13,False,2.612,0.662,-1.619,1.84,0.0,0.049,0.913,sub-additive,level with N2 (ns),0.253
+ZK228.4,ZK228.4,False,3.339,1.685,-1.604,1.292,0.0,-0.171,0.502,sub-additive,level with N2 (ns),0.505
+Y70C5C.6,nhr-112,False,1.929,0.133,-1.602,1.607,0.0,-0.011,0.986,sub-additive,level with N2 (ns),0.069
+C42D4.2,cest-10,False,2.667,0.598,-1.6,1.704,0.0,0.006,0.991,sub-additive,level with N2 (ns),0.224
+K02F2.6,ser-3,False,1.262,-0.139,-1.403,1.161,0.029,-0.06,0.87,sub-additive,level with N2 (ns),-0.11
+F44G3.8,fbxa-144,False,1.658,0.092,-1.359,1.781,0.0,0.091,0.779,sub-additive,level with N2 (ns),0.055
+ZC443.6,ugt-16,False,3.662,1.905,-1.318,1.227,0.01,-0.036,0.943,sub-additive,level with N2 (ns),0.52
+C02F5.8,tsp-1,False,3.487,2.043,-1.297,1.067,0.0,-0.097,0.764,sub-additive,level with N2 (ns),0.586
+Y6E2A.4,Y6E2A.4,False,2.033,0.624,-1.28,1.15,0.0,-0.051,0.907,sub-additive,level with N2 (ns),0.307
+ZC455.5,ugt-4,False,1.963,0.517,-1.243,1.875,0.0,0.298,0.223,sub-additive,level with N2 (ns),0.263
+F22E10.1,pgp-12,False,1.961,0.644,-1.171,1.119,0.0,-0.034,0.948,sub-additive,level with N2 (ns),0.328
+F42E11.1,pgp-4,False,3.072,1.353,-1.168,1.03,0.032,-0.044,0.925,sub-additive,level with N2 (ns),0.441
+T24C4.8,clc-20,False,4.17,2.774,-1.152,1.033,0.004,-0.062,0.874,sub-additive,level with N2 (ns),0.665
+F14F9.2,F14F9.2,False,4.434,3.097,-1.15,1.69,0.0,0.205,0.442,sub-additive,level with N2 (ns),0.698
+F54B8.4,F54B8.4,False,2.972,1.518,-1.141,1.932,0.0,0.27,0.311,sub-additive,level with N2 (ns),0.511
+C10H11.3,ugt-25,False,2.342,1.088,-1.112,1.029,0.0,-0.047,0.916,sub-additive,level with N2 (ns),0.465
+ZC443.5,ugt-18,False,3.193,2.226,-0.923,1.449,0.0,0.399,0.011,sub-additive,above N2 (sig),0.697
+Y34F4.4,clc-25,False,3.575,2.374,-0.92,1.393,0.0,0.131,0.665,sub-additive,level with N2 (ns),0.664
+E02C12.6,E02C12.6,False,-0.045,-2.808,-0.092,-0.013,0.985,-1.028,0.008,sub-additive,below N2 (sig),62.775
+ZC373.6,dao-4,False,-5.529,0.171,0.153,0.014,0.961,1.667,0.004,supra-additive,above N2 (sig),-0.031
+K06B9.5,pax-2,False,-0.14,2.771,0.338,-5.219,0.001,-0.03,0.922,supra-additive,level with N2 (ns),-19.739
+C52E4.1,cpr-1,False,-3.74,-2.968,0.675,-1.486,0.0,-0.621,0.001,supra-additive,below N2 (sig),0.794
+F16F9.2,dpy-6,False,-2.181,-1.094,0.912,-1.668,0.0,-0.442,0.05,supra-additive,below N2 (sig),0.502
+C50F7.5,C50F7.5,False,0.17,1.169,0.915,-1.746,0.0,-0.315,0.222,supra-additive,level with N2 (ns),6.885
+F37B1.2,gst-12,False,2.038,3.296,1.029,-1.358,0.0,-0.072,0.84,supra-additive,level with N2 (ns),1.617
+F10A3.4,F10A3.4,False,-1.249,-0.051,1.052,-1.108,0.001,0.001,0.998,supra-additive,level with N2 (ns),0.041
+C05E11.5,amt-4,False,-4.55,-3.301,1.063,-1.35,0.0,-0.082,0.812,supra-additive,level with N2 (ns),0.725
+Y39B6A.1,Y39B6A.1,False,-1.897,-0.586,1.124,-1.48,0.0,-0.145,0.617,supra-additive,level with N2 (ns),0.309
+F44C4.3,cpr-4,False,-2.053,-0.548,1.369,-1.854,0.0,-0.259,0.263,supra-additive,level with N2 (ns),0.267
+ZK617.2,lips-6,False,-4.833,-3.325,1.379,0.614,0.033,2.076,0.0,supra-additive,above N2 (sig),0.688
+F42A10.7,F42A10.7,False,-3.035,-0.932,1.381,-2.027,0.0,-0.088,0.771,supra-additive,level with N2 (ns),0.307
+K10H10.2,cysl-2,False,0.973,2.567,1.417,-1.156,0.001,0.093,0.776,supra-additive,level with N2 (ns),2.638
+F49E11.10,scl-2,False,-2.683,-0.94,1.449,-1.356,0.0,0.04,0.937,supra-additive,level with N2 (ns),0.35
+Y47D3B.10,dpy-18,False,0.424,1.98,1.514,-0.302,0.264,1.053,0.0,supra-additive,above N2 (sig),4.675
+F35C5.10,nspb-11,False,-1.467,0.147,1.672,0.094,0.789,1.874,0.0,supra-additive,above N2 (sig),-0.1
+T08G5.10,mtl-2,False,-0.401,1.348,1.838,-0.3,0.391,1.161,0.0,supra-additive,above N2 (sig),-3.359
+T26H5.4,T26H5.4,False,-1.39,0.284,1.881,-1.422,0.005,0.108,0.718,supra-additive,level with N2 (ns),-0.204
+C45G7.3,ilys-3,False,-3.338,-0.567,2.339,-1.846,0.0,0.129,0.658,supra-additive,level with N2 (ns),0.17
+F22B5.4,F22B5.4,False,2.74,5.36,2.572,-3.243,0.0,-0.233,0.389,supra-additive,level with N2 (ns),1.956
+F37B1.8,gst-19,False,2.807,5.847,2.871,-1.164,0.04,0.564,0.061,supra-additive,level with N2 (ns),2.083
+F28D1.3,thn-1,False,-4.128,-0.284,3.006,-2.441,0.005,0.062,0.814,supra-additive,level with N2 (ns),0.069

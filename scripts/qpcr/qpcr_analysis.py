@@ -1,32 +1,8 @@
 #!/usr/bin/env python3
 """
-qPCR reanalysis pipeline - argk-2 oxidative stress study.
-
-Takes Bio-Rad CFX "Quantification Cq Results.csv" files from multiple runs,
-normalizes to tba-1 (DeltaCq), computes three key contrasts via DeltaDeltaCq,
-and builds a publishable multi-panel figure.
-
-The three contrasts match the RNA-seq main effects in Figure 6:
-
-    Contrast 1  "N2 treated vs N2 untreated"
-                = treatment main effect at reference genotype
-                = DeltaCq(N2 treated) - DeltaCq(N2 untreated)
-
-    Contrast 2  "argk-2(-/-) untreated vs N2 untreated"
-                = genotype main effect at baseline
-                = DeltaCq(mutant untreated) - DeltaCq(N2 untreated)
-
-    Contrast 3  "argk-2(-/-) treated vs N2 treated"   <- KEY: genotype under stress
-                = genotype effect under treatment = genotype + GxE interaction
-                = DeltaCq(mutant treated) - DeltaCq(N2 treated)
-
-This is the correct framing for testing the RNA-seq prediction that argk-2
-mutants respond differently to oxidative stress than wild type.
-
-Outputs:
-    qPCR_combined_deltadeltaCq.csv       per-gene per-contrast log2FC table
-    qPCR_figure_panel.pdf                publishable multi-panel figure
-    qPCR_figure_panel.png                raster preview
+qpcr_analysis.py
+qPCR analysis module: Cq import, outlier flagging, dCq against tba-1, ddCq for three contrasts,
+aggregation across runs, comparison with RNA-seq, figure.
 """
 import os
 import re
@@ -41,23 +17,18 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from scipy import stats
 
-# CONFIGURATION
+# Configuration
 
-#  Repository-anchored paths 
-# Resolve every input/output from the repo root so the script can be launched
-# from anywhere. Expected layout: <repo>/scripts/qpcr/qpcr_analysis.py
 ROOT      = Path(__file__).resolve().parents[2]
-QPCR_ROOT = ROOT / "data" / "qPCR" / "runs"                 # raw Cq plates
-QPCR_EFF  = ROOT / "data" / "qPCR" / "efficiency_curves"    # standard curves
-QPCR_OUT  = ROOT / "outputs" / "qPCR"                       # tables
+QPCR_ROOT = ROOT / "data" / "qPCR" / "runs"  # raw Cq plates
+QPCR_EFF  = ROOT / "data" / "qPCR" / "efficiency_curves"  # standard curves
+QPCR_OUT  = ROOT / "outputs" / "qPCR"  # tables
 SUPP_FIG  = ROOT / "outputs" / "supplementary"  # figure panels
 QPCR_OUT.mkdir(parents=True, exist_ok=True)
 SUPP_FIG.mkdir(parents=True, exist_ok=True)
 
 REF_GENE  = "tba-1"
 
-# Minimum biological runs required for a gene x contrast to appear in the
-# main figure. Single-run measurements go to the supplementary table only.
 MIN_RUNS_FOR_FIG = 2
 
 # Genes to exclude from the figure entirely
@@ -66,14 +37,12 @@ GENES_EXCLUDE = ["fbxa-79", "nhr-58"]
 # Rename targets that were mislabeled on qPCR plates
 TARGET_RENAMES  = {"t22f3.3": "t22f3.11"}
 
-# Per-run dots >this many IQRs from the group median are hidden from the
-# bar-chart overlay (NOT removed from aggregate stats).
 DOT_OUTLIER_IQR = 2.5
 
 # Map all strain labels used across plates to a canonical name
 STRAIN_ALIASES = {
     "n2":           "N2",
-    "fau5":         "argk-2",    # lab name for argk-2(-/-) (RB2060 genetic background)
+    "fau5":         "argk-2",
     "rb2060":       "argk-2",
     "argk-2":       "argk-2",
     "argk2":        "argk-2",
@@ -111,19 +80,14 @@ def parse_sample(sample):
         return None, None
     return canonical, treatment
 
-# STEP 1: LOAD ALL Cq FILES
+# Step 1: load all cq files
 
 def load_all_cq(root):
-    """Return long-format DataFrame of every Cq well across every run.
-
-    Columns: run, target, strain, treatment, replicate, cq
-    """
+    """Return long-format DataFrame of every Cq well across every run."""
     rows = []
     for run_dir in sorted(root.iterdir()):
         if not run_dir.is_dir():
             continue
-        # Older CFX exports use "Cq Results" (with space), newer exports use
-        # "Cq_Results" (underscore). Accept both.
         cq_files = list(run_dir.glob("*Cq Results*.csv")) \
                  + list(run_dir.glob("*Cq_Results*.csv"))
         if not cq_files:
@@ -138,11 +102,6 @@ def load_all_cq(root):
         for _, row in df.iterrows():
             target = str(row.get("Target", "")).strip()
             sample = str(row.get("Sample", "")).strip()
-            # Some Bio-Rad CFX plate layouts record the condition in
-            # "Biological Set Name" instead of "Sample" (e.g., the ColeD_41726
-            # run of 04/2026, where the FAU5-treated wells have an empty
-            # Sample column and the label in Biological Set Name). Fall back
-            # to that column when Sample is missing.
             if sample.lower() in ("", "nan"):
                 bsn = str(row.get("Biological Set Name", "")).strip()
                 if bsn.lower() not in ("", "nan"):
@@ -177,18 +136,9 @@ def load_all_cq(root):
             })
     return pd.DataFrame(rows)
 
-# STEP 2: QC - FLAG OUTLIER WELLS WITHIN TECHNICAL REPLICATES
+# Step 2: qc - flag outlier wells within technical replicates
 
 def deduplicate_runs(df):
-    """Some folders in the qPCR dataset are email forwards of the same plate
-    already in another folder (the '_No_subject*' and 'Fw__*' folders). These
-    have identical Cq values - if left in, they inflate n_runs with the same
-    measurement counted twice.
-
-    Match runs by the tuple of (sorted wells -> cq values) and keep only the
-    first occurrence of each unique signature. Uses run-name length as a
-    tiebreaker so the folder with the descriptive name wins over '_No_subject_'.
-    """
     # Build a signature per run from well-level Cq values
     sigs = {}
     for run, grp in df.groupby("run"):
@@ -221,15 +171,6 @@ def deduplicate_runs(df):
     return df[df["run"].isin(keep_runs)].copy()
 
 def flag_outliers(df, sd_threshold=0.5, max_drop=2):
-    """Within each (run, target, strain, treatment) group, iteratively drop
-    the most extreme well (furthest from mean) until either SD < threshold
-    or we've dropped max_drop wells. Stops at 2 dropped wells so we don't
-    annihilate small groups.
-
-    Technical replicate outlier filtering is standard qPCR QC - a few bad
-    wells from edge effects, bubbles, or pipetting errors can ruin a
-    technical triplicate.
-    """
     df = df.copy()
     df["keep"] = True
     for key, grp in df.groupby(["run","target","strain","treatment"]):
@@ -249,26 +190,9 @@ def flag_outliers(df, sd_threshold=0.5, max_drop=2):
             dropped += 1
     return df
 
-# STEP 3: COMPUTE DELTA CQ (TARGET - REF) WITHIN EACH RUN/CONDITION
+# Step 3: compute delta cq (target - ref) within each run/condition
 
 def compute_delta_cq(df, ref_gene=REF_GENE, efficiencies=None):
-    """For each (run, strain, treatment) group:
-      - Mean Cq of tba-1 (after outlier removal)
-      - For each target gene, per-well DeltaCq = Cq_target - mean_Cq_ref
-    This is the standard qPCR normalization step: each target well is
-    referenced to the average of its housekeeping wells on the same plate
-    and condition.
-
-    If `efficiencies` is supplied (a dict mapping target name -> amplification
-    fold per cycle, where 2.0 = 100% efficient), Pfaffl-corrected values are
-    computed instead:
-        eff_dcq = Cq_target * log2(E_target) - mean(Cq_ref) * log2(E_ref)
-    When E_target = E_ref = 2, this collapses to the classic formula.
-    Downstream ddcq -> log2fc math is unchanged; the correction enters
-    linearly through the per-well eff_dcq. See Pfaffl MW (2001), NAR 29:e45.
-
-    Returns long-format DataFrame: run, target, strain, treatment, dcq.
-    """
     df = df[df["keep"]].copy()
     # Resolve per-target and per-ref efficiency multipliers (log2 of fold)
     if efficiencies is not None:
@@ -299,7 +223,7 @@ def compute_delta_cq(df, ref_gene=REF_GENE, efficiencies=None):
             })
     return pd.DataFrame(out)
 
-# STEP 4: COMPUTE DELTA DELTA CQ FOR EACH OF THE 3 CONTRASTS
+# Step 4: compute delta delta cq for each of the 3 contrasts
 
 CONTRASTS = [
     {
@@ -326,20 +250,6 @@ CONTRASTS = [
 ]
 
 def compute_ddcq_contrasts(dcq_df):
-    """For each (run, target, contrast), compute:
-      - mean DeltaCq of numerator condition
-      - mean DeltaCq of denominator condition
-      - DeltaDeltaCq = num - den
-      - log2FC = -DeltaDeltaCq   (since lower Cq = higher expression)
-    Each run is treated as an independent biological experiment.
-
-    The analytical convention: log2FC > 0 means numerator is UP relative to
-    denominator. DeltaDeltaCq < 0 means the numerator had lower Cq (more
-    mRNA), so log2FC = -DeltaDeltaCq.
-
-    Returns long-format DataFrame with columns:
-      run, target, contrast, ddcq, log2fc, n_num, n_den
-    """
     out = []
     for (run, target), grp in dcq_df.groupby(["run","target"]):
         for c in CONTRASTS:
@@ -367,14 +277,6 @@ def compute_ddcq_contrasts(dcq_df):
 # STEP 5: AGGREGATE ACROSS RUNS (per-gene per-contrast mean and CI)
 
 def aggregate_across_runs(ddcq_df):
-    """Per (target, contrast), compute:
-      - mean log2FC across runs
-      - SEM across runs
-      - t-test vs 0 (Welch's one-sample)
-      - n_runs, n_total_wells
-    Each run contributes one log2FC value, so we're testing whether the
-    per-run log2FC estimates differ significantly from zero.
-    """
     rows = []
     for (target, contrast), grp in ddcq_df.groupby(["target","contrast"]):
         vals = grp["log2fc"].values
@@ -423,7 +325,7 @@ def bh_adjust(pvals):
     return out
 
 def star(p):
-    """Significance stars. Returns '' for non-significant or NaN."""
+    """Significance stars."""
     if p is None or not np.isfinite(p):
         return ""
     if p < 0.001: return "***"
@@ -431,7 +333,7 @@ def star(p):
     if p < 0.05:  return "*"
     return ""
 
-# STEP 6: BUILD THE FIGURE
+# Step 6: build the figure
 
 CONTRAST_COLORS = {
     "treat_N2": "#4A90C2",  # blue   - treatment effect in WT
@@ -443,11 +345,8 @@ CONTRAST_LABELS = {c["short"]: c["name"] for c in CONTRASTS}
 
 COMPARISON_CSV = str(QPCR_OUT / "qPCR_vs_RNAseq_comparison.csv")
 
-
 def _load_comparison():
-    """Load qPCR vs RNA-seq comparison table if it exists. Returns a DataFrame
-    with only the rows where both platforms have a log2FC, or None if the
-    file is missing/empty."""
+    """Load qPCR vs RNA-seq comparison table if it exists."""
     if not os.path.exists(COMPARISON_CSV):
         return None
     try:
@@ -461,7 +360,6 @@ def _load_comparison():
     if df.empty:
         return None
     return df
-
 
 def _draw_panel_c(ax, comp_df):
     """Render the qPCR vs RNA-seq scatter comparison panel onto ax."""
@@ -507,7 +405,6 @@ def _draw_panel_c(ax, comp_df):
             zorder=3,
         )
 
-    # Gene labels with collision avoidance (requires adjustText; falls back to fixed offset)
     label_thresh = 0.75
     texts = []
     for _, row in comp_df.iterrows():
@@ -567,7 +464,6 @@ def _draw_panel_c(ax, comp_df):
               bbox_transform=ax.transAxes,
               fontsize=6.5, frameon=False,
               handletextpad=0.3, labelspacing=0.25)
-
 
 def make_supplement_figure(comp_df, out_pdf, out_png):
     """Per-gene qPCR vs RNA-seq scatter panels for supplementary figure."""
@@ -677,7 +573,6 @@ def make_supplement_figure(comp_df, out_pdf, out_png):
     print(f"[done] saved {out_png}")
     plt.close()
 
-
 def make_figure(agg_df, ddcq_df, out_pdf, out_png, subtitle=None):
     mpl.rcParams.update({
         "font.family": "sans-serif",
@@ -691,7 +586,6 @@ def make_figure(agg_df, ddcq_df, out_pdf, out_png, subtitle=None):
     comp_df = _load_comparison()
     have_panel_c = comp_df is not None
     if have_panel_c:
-        # Filter to only genes in this figure's subset, drop missing RNA-seq values
         gene_order_set = set(agg_df["target"].unique())
         comp_df = comp_df[comp_df["gene"].isin(gene_order_set)].dropna(
             subset=["rnaseq_log2fc", "qpcr_log2fc"]
@@ -704,7 +598,6 @@ def make_figure(agg_df, ddcq_df, out_pdf, out_png, subtitle=None):
     else:
         print(f"[info] no {COMPARISON_CSV} found - skipping panel C")
 
-    # Order genes by mean absolute log2FC in the key G x E contrast (geno_trt),
     # descending - most mutant-specific responders at the top
     geno_trt = agg_df[agg_df["contrast"] == "geno_trt"].copy()
     if geno_trt.empty:
@@ -718,9 +611,6 @@ def make_figure(agg_df, ddcq_df, out_pdf, out_png, subtitle=None):
     n_genes = len(gene_order)
     n_contrasts = len(CONTRAST_ORDER)
 
-    # Figure layout:
-    #   Without panel C: 2 stacked rows [bar, dual-heatmap]
-    #   With panel C:    left column = [bar, dual-heatmap], right column = [scatter]
     if have_panel_c:
         bar_width_in = max(7.5, 0.75 * n_genes + 1.8)
         fig_w = bar_width_in + 4.8
@@ -736,8 +626,8 @@ def make_figure(agg_df, ddcq_df, out_pdf, out_png, subtitle=None):
         ax_bar = fig.add_subplot(gs[0, 0])
         # Split bottom-left cell into qPCR heatmap | RNA-seq heatmap
         gs_hm  = gs[1, 0].subgridspec(1, 2, width_ratios=[1, 1], wspace=0.08)
-        ax_hm  = fig.add_subplot(gs_hm[0, 0])   # qPCR
-        ax_hm2 = fig.add_subplot(gs_hm[0, 1])   # RNA-seq
+        ax_hm  = fig.add_subplot(gs_hm[0, 0])  # qPCR
+        ax_hm2 = fig.add_subplot(gs_hm[0, 1])  # RNA-seq
         ax_sc  = fig.add_subplot(gs[:, 1])
     else:
         fig = plt.figure(figsize=(max(9, 0.85 * n_genes + 2.5), 8.2))
@@ -753,7 +643,7 @@ def make_figure(agg_df, ddcq_df, out_pdf, out_png, subtitle=None):
         ax_hm2 = fig.add_subplot(gs_hm[0, 1])
         ax_sc  = None
 
-    # -------- Panel A: grouped bar chart --------
+    # Panel A: grouped bar chart
     bar_w = 0.26
     x_base = np.arange(n_genes)
 
@@ -868,13 +758,8 @@ def make_figure(agg_df, ddcq_df, out_pdf, out_png, subtitle=None):
                 fontsize=18, fontweight="bold",
                 ha="left", va="top")
 
-    # -------- Panel B: qPCR heatmap (left) | RNA-seq heatmap (right) --------
+    # Panel B: qPCR heatmap (left) | RNA-seq heatmap (right)
 
-    # Build qPCR matrix from agg_df.
-    # Note: p-value matrices are intentionally omitted here — _draw_heatmap()
-    # annotates cells with numeric log2FC only; significance is already shown
-    # in panel A via stars above bars. If heatmap star annotations are added
-    # in future, re-introduce pv_qpcr/pv_rna and pass them into _draw_heatmap.
     hm_qpcr = np.full((n_contrasts, n_genes), np.nan)
     for i, contrast in enumerate(CONTRAST_ORDER):
         for j, gene in enumerate(gene_order):
@@ -948,7 +833,7 @@ def make_figure(agg_df, ddcq_df, out_pdf, out_png, subtitle=None):
                fontsize=18, fontweight="bold",
                ha="left", va="top")
 
-    # -------- Panel C: qPCR vs RNA-seq scatter (optional) --------
+    # Panel C: qPCR vs RNA-seq scatter (optional)
     if have_panel_c:
         _draw_panel_c(ax_sc, comp_df)
         ax_sc.text(-0.12, 1.04, "c", transform=ax_sc.transAxes,
@@ -967,7 +852,7 @@ def make_figure(agg_df, ddcq_df, out_pdf, out_png, subtitle=None):
 # MAIN
 
 def main():
-    # ── Fast-path: load from pre-computed CSVs if they exist ──────────────────
+    # ── Fast-path: load from pre-computed CSVs if they exist
     agg_path  = QPCR_OUT / "qPCR_combined_deltadeltaCq.csv"
     ddcq_path = QPCR_OUT / "qPCR_per_run_ddcq.csv"
 
@@ -977,10 +862,6 @@ def main():
         ddcq_df = pd.read_csv(ddcq_path)
         print(f"  Loaded {len(agg_df)} rows from {agg_path}")
         print(f"  Loaded {len(ddcq_df)} rows from {ddcq_path}")
-        # Fix any mislabeled target names and persist the correction to disk
-        # so that the R comparison script reads canonical names (e.g. "t22f3.11"
-        # not "t22f3.3"). Without re-saving, R would read the old names and fail
-        # to resolve those genes to cosmid IDs in the count matrix.
         if TARGET_RENAMES:
             agg_df["target"]  = agg_df["target"].replace(TARGET_RENAMES)
             ddcq_df["target"] = ddcq_df["target"].replace(TARGET_RENAMES)
@@ -1021,9 +902,6 @@ def main():
         agg_df["padj_BH"] = bh_adjust(agg_df["p_value"].values)
         agg_df = agg_df.sort_values(["contrast","target"]).reset_index(drop=True)
 
-        # Apply renames BEFORE saving so the on-disk CSVs use the canonical
-        # names. The R comparison script reads these files directly and must
-        # see "t22f3.11" (not "t22f3.3") to resolve the cosmid correctly.
         if TARGET_RENAMES:
             ddcq_save["target"] = ddcq_save["target"].replace(TARGET_RENAMES)
             agg_df["target"]    = agg_df["target"].replace(TARGET_RENAMES)
@@ -1034,9 +912,6 @@ def main():
         agg_df.to_csv(agg_path, index=False)
         print(f"  Wrote {agg_path} (all rows)")
 
-    # Figure subset: require >= MIN_RUNS_FOR_FIG biological runs per row.
-    # Also require: each gene must have >=MIN_RUNS for the KEY G x E contrast
-    # (geno_trt), otherwise it has no anchor for ordering or interpretation.
     agg_fig = agg_df[agg_df["n_runs"] >= MIN_RUNS_FOR_FIG].copy()
     keyc = "geno_trt"
     genes_with_key = set(agg_fig[agg_fig["contrast"] == keyc]["target"])

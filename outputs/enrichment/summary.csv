@@ -1,0 +1,17 @@
+comparison,label,source,n_DE_genes_in_collection,n_significant,n_after_REVIGO_overlap,terms_tested
+GxE,G x E interaction,GO:BP,198,10,1,767
+GxE,G x E interaction,KEGG,61,2,2,84
+GxE,G x E interaction,TF,382,10,8,162
+N2_treat,N2 treated vs untreated,GO:BP,1775,46,10,767
+N2_treat,N2 treated vs untreated,GO:CC,1276,7,5,209
+N2_treat,N2 treated vs untreated,GO:MF,1830,5,3,272
+N2_treat,N2 treated vs untreated,KEGG,648,19,18,84
+N2_treat,N2 treated vs untreated,TF,3169,25,24,162
+RB_treat,argk-2 treated vs untreated,GO:BP,1537,43,9,767
+RB_treat,argk-2 treated vs untreated,GO:CC,1093,7,3,209
+RB_treat,argk-2 treated vs untreated,GO:MF,1602,2,2,272
+RB_treat,argk-2 treated vs untreated,KEGG,558,18,17,84
+RB_treat,argk-2 treated vs untreated,TF,2773,20,19,162
+geno_unt,"argk-2 vs N2, untreated",GO:BP,313,13,2,767
+geno_unt,"argk-2 vs N2, untreated",KEGG,120,4,4,84
+geno_unt,"argk-2 vs N2, untreated",TF,589,12,11,162

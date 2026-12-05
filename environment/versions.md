@@ -1,56 +1,52 @@
-# Software versions used for the manuscript
+# Software versions
 
-These are the versions under which every figure in the manuscript was generated.
-`install_R_packages.R` and `requirements.txt` install current releases, which
-should be compatible, but this file is the authoritative record.
+Versions under which the pipeline was run end to end and checked against the committed outputs.
 
-## R 4.5.1
+## R 4.4.3 (Bioconductor 3.20)
 
 | Package | Version | Role |
 |---|---|---|
-| DESeq2 | 1.42 | Differential expression, variance-stabilizing transformation |
-| limma | — | Batch-effect removal for PCA visualization only |
-| apeglm | — | LFC shrinkage (main coefficients) |
-| ashr | — | LFC shrinkage (contrast combinations) |
-| clusterProfiler | — | GO and KEGG enrichment |
-| AnnotationDbi | — | Annotation database interface |
-| org.Ce.eg.db | — | *C. elegans* gene annotation |
-| celegans.db | — | *C. elegans* gene annotation |
-| GO.db | — | Gene Ontology database |
-| ggplot2 | — | Plotting |
-| VennDiagram | — | Venn diagrams (Figure 1) |
-| ggrepel | — | Label placement |
-| pheatmap | — | Heatmaps |
-| patchwork | — | Multi-panel figure assembly |
-| RColorBrewer | — | Color palettes |
-| scales | — | Axis formatting |
-| tidyverse | — | dplyr, tidyr, readr, tibble, purrr, stringr |
+| DESeq2 | 1.46.0 | Differential expression, variance-stabilizing transformation |
+| apeglm | 1.28.0 | LFC shrinkage, single coefficients |
+| ashr | 2.2-63 | LFC shrinkage, coefficient sums |
+| limma | 3.62.1 | Batch-effect removal for the PCA only |
+| clusterProfiler | 4.14.0 | GO, KEGG and TF-target over-representation (`enricher`) |
+| rrvgo | 1.18.0 | GO redundancy reduction (REVIGO algorithm) |
+| GOSemSim | 2.32.0 | Rel semantic similarity |
+| org.Ce.eg.db | 3.20.0 | *C. elegans* annotation for rrvgo |
+| GO.db | 3.20.0 | Gene Ontology |
+| ggplot2 | 4.0.x | Plotting |
+| patchwork, ggrepel, pheatmap, RColorBrewer, scales, ragg | current | Plot layout and devices |
+| tidyverse | 2.0.0 | dplyr, tidyr, readr, tibble, purrr, stringr |
 
-## Python 3.10.14
+## Python 3.10+
 
-| Package | Version | Role |
-|---|---|---|
-| matplotlib | 3.10.8 | Network rendering, figure assembly |
-| numpy | 2.4.4 | Coordinate geometry, numerical operations |
-| pandas | 3.0.2 | Node/edge table import and manipulation |
-| scipy | — | Statistics for qPCR analysis |
-| adjustText | — | Non-overlapping label placement |
+| Package | Role |
+|---|---|
+| pandas, numpy | Tables |
+| scipy, statsmodels | Statistics (qPCR, Figure 4B) |
+| matplotlib, adjustText | Figure 4, qPCR and supplementary figures |
+| requests | Downloads in `10_Figure4B_TF_immune_enrichment.py` |
 
----
+## Annotation releases
 
-**Recording exact versions.** Entries marked `—` were not pinned in the
-manuscript's software section. To fill them in from the environment that
-produced the figures:
+| Resource | Release |
+|---|---|
+| Gene Ontology | go-basic.obo releases/2026-07-26 |
+| GO annotations | EBI GOA *C. elegans*, generated 2026-11-04 |
+| KEGG | `cel` pathways as committed in `data/reference/` |
+| TFLink | *C. elegans* interactions, v1.0 |
+| WormBase | WS298 |
+
+## Earlier environment
+
+The committed `outputs/DESeq2/` tables and `dds` object were first generated under
+DESeq2 1.42. Re-fitting under DESeq2 1.46.0 gives the same significance calls, DEG
+lists and effect classes; shrunk log2 fold changes agree to about 0.01.
+
+To record the versions on your machine:
 
 ```bash
-# R
-Rscript -e 'ip <- installed.packages()[, "Version"]; print(ip[c("limma","apeglm","ashr","clusterProfiler","AnnotationDbi","org.Ce.eg.db","celegans.db","GO.db","ggplot2","VennDiagram","ggrepel","pheatmap","patchwork","RColorBrewer","scales")])'
-
-# Python
-pip freeze | grep -iE "scipy|adjusttext"
+Rscript -e 'sessionInfo()'
+pip freeze
 ```
-
-A full `sessionInfo()` dump is printed at the end of
-`environment/install_R_packages.R`; saving that output to
-`environment/sessionInfo.txt` and committing it is good practice for a
-reproducibility archive.

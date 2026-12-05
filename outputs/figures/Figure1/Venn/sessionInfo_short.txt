@@ -1,0 +1,4 @@
+R version 4.4.3 (2025-02-28)
+DESeq2 1.46.0
+apeglm 1.28.0
+ashr 2.2.63

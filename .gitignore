@@ -36,18 +36,11 @@ env/
 data/reference/RNAseq_to_TF_Targets.csv
 !data/reference/RNAseq_to_TF_Targets.csv.gz
 
-# ── Retired: uncited G×E core analysis ────────────────────────────────────────
-# 13_Supp_GxE_core_analysis.py (in-degree histogram + TF Jaccard heatmap) is not
-# cited anywhere in the manuscript, and its output filenames collided with the
-# real Figure 6 panels B and C. Excluded from the repository. Safe to delete
-# from disk entirely; these rules can then go too:
-#   rm scripts/13_Supp_GxE_core_analysis.py
-#   rm outputs/supplementary/Figure6_*
-scripts/13_Supp_GxE_core_analysis.py
-outputs/supplementary/Figure6_panelB_GxE_indegree.*
-outputs/supplementary/Figure6_panelC_TF_coregulation.*
-outputs/supplementary/Figure6_GxE_core_stats.csv
-outputs/supplementary/Figure6_GxE_per_gene_indegree.csv
+# ── Downloads made by the pipeline (re-fetched on demand) ─────────────────────
+# 06_build_enrichment_annotation.py downloads go-basic.obo (32 MB);
+# 10_Figure4B_TF_immune_enrichment.py caches TFLink and WormBase source files.
+data/reference/enrichment/go-basic.obo
+data/reference/tflink_cache/
 
 # ── Scratch ───────────────────────────────────────────────────────────────────
 *.log

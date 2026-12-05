@@ -4,7 +4,7 @@
 #
 #   Rscript environment/install_R_packages.R
 #
-# Requires R >= 4.3 and network access. Bioconductor packages are installed
+# Requires R >= 4.4 and network access. Bioconductor packages are installed
 # via BiocManager; everything else comes from CRAN.
 # =============================================================================
 
@@ -14,8 +14,8 @@ cran_packages <- c(
   # a single failure does not block the rest)
   "dplyr", "ggplot2", "readr", "stringr", "tibble", "tidyr", "purrr",
   # plotting and layout
-  "patchwork", "ggrepel", "pheatmap", "VennDiagram", "RColorBrewer",
-  "scales", "futile.logger",
+  "patchwork", "ggrepel", "pheatmap", "RColorBrewer",
+  "scales", "ragg",
   # misc
   "ashr"
 )
@@ -27,8 +27,9 @@ bioc_packages <- c(
   "clusterProfiler",
   "AnnotationDbi",
   "org.Ce.eg.db",
-  "celegans.db",
-  "GO.db"
+  "GO.db",
+  "rrvgo",
+  "GOSemSim"
 )
 
 install_missing <- function(pkgs, installer, label) {

@@ -1,32 +1,13 @@
-# =============================================================================
-# _utils.R — shared helpers used by all R scripts in this pipeline
-# =============================================================================
-#
-# Sourced by other scripts via:  source("scripts/_utils.R")
-# Or, if running scripts from inside scripts/:  source("_utils.R")
-#
-# WHY THIS FILE EXISTS
-#   The deposited counts file uses Classic-Mac (CR-only) line endings, which
-#   leak '\r' characters into column names when read with vanilla read.csv.
-#   The metadata file uses standard LF endings. The deposited counts CSV also
-#   contains the 6 MAH205/argk-1 columns that were excluded from analysis,
-#   while the metadata table contains only the 24 retained samples. These
-#   helpers handle all of those edge cases in one place.
-# =============================================================================
+# _utils.R
+# Shared helpers for the R scripts: CSV reading and sample alignment.
 
-# ---- read_csv_robust ---------------------------------------------------------
-# Read a CSV that may have CR, LF, or CRLF line endings (and/or a UTF-8 BOM
-# on the first line) without leaking '\r' or '\ufeff' characters into the
-# data. Wraps read.csv with line-ending and BOM normalization.
 read_csv_robust <- function(path, ...) {
   txt <- readLines(path, warn = FALSE)
   if (length(txt) == 1 && grepl("\r", txt)) {
-    # Classic-Mac CR-only line endings — split manually
+    # Classic-Mac CR-only line endings, split manually
     txt <- strsplit(txt, "\r")[[1]]
   }
   txt <- sub("\r$", "", txt)
-  # Strip UTF-8 BOM (raw 3 bytes EF BB BF) from the first line if present.
-  # Using raw bytes avoids locale issues with the \uFEFF codepoint in POSIX locales.
   if (length(txt) > 0) {
     raw_first <- charToRaw(txt[1])
     if (length(raw_first) >= 3 &&
@@ -35,7 +16,6 @@ read_csv_robust <- function(path, ...) {
     }
   }
   df <- read.csv(textConnection(txt), ...)
-  # Also strip BOM/whitespace from column names defensively
   colnames(df) <- vapply(trimws(colnames(df)), function(nm) {
     r <- charToRaw(nm)
     if (length(r) >= 3 &&
@@ -47,9 +27,7 @@ read_csv_robust <- function(path, ...) {
   df
 }
 
-# ---- load_counts_matrix -----------------------------------------------------
-# Load a counts CSV and return an integer matrix with gene IDs as rownames.
-# Aborts loudly if the file looks empty/wrong.
+# load_counts_matrix
 load_counts_matrix <- function(path, gene_col_candidates = c("gene", "gene_symbol", "Gene")) {
   counts_raw <- read_csv_robust(path, check.names = FALSE,
                                 stringsAsFactors = FALSE)
@@ -64,7 +42,6 @@ load_counts_matrix <- function(path, gene_col_candidates = c("gene", "gene_symbo
   gene_ids <- counts_dedup[[gene_col]]
   count_cols <- setdiff(colnames(counts_dedup), gene_col)
 
-  # Coerce to numeric defensively
   for (cc in count_cols) {
     counts_dedup[[cc]] <- as.numeric(as.character(counts_dedup[[cc]]))
   }
@@ -81,9 +58,7 @@ load_counts_matrix <- function(path, gene_col_candidates = c("gene", "gene_symbo
   m
 }
 
-# ---- load_metadata ----------------------------------------------------------
-# Load sample metadata and apply factor levels. Returns a data.frame with
-# sample IDs as rownames.
+# load_metadata
 load_metadata <- function(path,
                           id_candidates = c("SampleLabel", "library_name",
                                             "Sample", "sample"),
@@ -111,9 +86,7 @@ load_metadata <- function(path,
   meta
 }
 
-# ---- align_counts_and_metadata ----------------------------------------------
-# Drop count-matrix columns that have no metadata row, and reorder metadata
-# to match the column order of the counts matrix.
+# align_counts_and_metadata
 align_counts_and_metadata <- function(counts, meta, verbose = TRUE) {
   shared <- intersect(colnames(counts), rownames(meta))
   if (length(shared) == 0) {
@@ -133,17 +106,7 @@ align_counts_and_metadata <- function(counts, meta, verbose = TRUE) {
        meta   = meta[shared, , drop = FALSE])
 }
 
-# ---- harmonize_sample_names -------------------------------------------------
-# The author's pipeline uses two sample-naming conventions:
-#   • A-labels (A1, A2, ...) - used in original analysis scripts, qPCR, TFLink
-#   • GEO library names (RB2060_UNT_EXP1_R1, ...) - used in the GEO submission
-#
-# Most existing scripts assume A-labels internally because they were written
-# before the GEO submission. The metadata file contains both columns
-# (SampleLabel and GEO_library_name), which lets us rename whichever
-# convention the counts file uses into the canonical A-label form.
-#
-# Returns the counts matrix with column names converted to A-labels.
+# harmonize_sample_names
 harmonize_sample_names <- function(counts, meta,
                                    target_col = "SampleLabel",
                                    alt_col    = "GEO_library_name",
@@ -162,7 +125,7 @@ harmonize_sample_names <- function(counts, meta,
     return(counts)
   }
 
-  # Case 2: columns match the alt_col values — rename to target_col
+  # Case 2: columns match the alt_col values, rename to target_col
   if (!is.null(alt_col) && alt_col %in% colnames(meta) &&
       any(current_cols %in% meta[[alt_col]])) {
     rename_map <- setNames(meta[[target_col]], meta[[alt_col]])
@@ -170,7 +133,6 @@ harmonize_sample_names <- function(counts, meta,
     n_renamed <- sum(!is.na(new_cols))
     if (verbose) cat("  Renaming ", n_renamed, " count columns from ",
                      alt_col, " -> ", target_col, " convention\n", sep = "")
-    # For unmapped columns, keep the original name (will be dropped at alignment)
     new_cols[is.na(new_cols)] <- current_cols[is.na(new_cols)]
     colnames(counts) <- new_cols
     return(counts)
@@ -186,12 +148,7 @@ harmonize_sample_names <- function(counts, meta,
   counts
 }
 
-# ---- load_kegg_offline ------------------------------------------------------
-# Drop-in replacement for clusterProfiler::download_KEGG("cel") that reads
-# two pre-downloaded CSVs (produced once locally by an R session with
-# Bioconductor access; see README). Returns the same shape:
-#   list(KEGGPATHID2EXTID = data.frame(from=pathway, to=gene),
-#        KEGGPATHID2NAME  = data.frame(from=pathway, to=name))
+# load_kegg_offline
 load_kegg_offline <- function(
   ext_file  = "data/reference/kegg_cel_pathway_to_gene.csv",
   name_file = "data/reference/kegg_cel_pathway_names.csv"
@@ -200,7 +157,6 @@ load_kegg_offline <- function(
   if (!file.exists(name_file)) stop("Missing KEGG pathway-name file: ",   name_file)
   ext  <- read.csv(ext_file,  stringsAsFactors = FALSE)
   nm   <- read.csv(name_file, stringsAsFactors = FALSE)
-  # Both ship with columns "from","to" — keep as-is to match download_KEGG output
   list(
     KEGGPATHID2EXTID = data.frame(from = ext$from, to = ext$to,
                                   stringsAsFactors = FALSE),
@@ -209,32 +165,13 @@ load_kegg_offline <- function(
   )
 }
 
-# ---- load_go_offline --------------------------------------------------------
-# Load the pre-exported gene→GO mapping for C. elegans. Returns a tibble:
-#   ENTREZID, SYMBOL, GO, EVIDENCE, ONTOLOGY
+# load_go_offline
 load_go_offline <- function(path = "data/reference/org_Ce_eg_GO_map.csv") {
   if (!file.exists(path)) stop("Missing GO map file: ", path)
   read.csv(path, stringsAsFactors = FALSE)
 }
 
-# ---- enrichGO_offline -------------------------------------------------------
-# Minimal hypergeometric GO enrichment that mimics clusterProfiler::enrichGO's
-# output data frame. Uses base R's phyper(), no Bioconductor dependency.
-# Returns a data frame with: ID, Description, GeneRatio, BgRatio, pvalue,
-# p.adjust, qvalue, geneID, Count — matching enrichGO's @result slot columns.
-#
-# Args:
-#   gene          : character vector of ENTREZ IDs (the "study" / DE gene set)
-#   universe      : character vector of ENTREZ IDs (the background / tested set)
-#   go_map        : data.frame with ENTREZID, GO, ONTOLOGY columns (from
-#                   load_go_offline())
-#   go_term_names : OPTIONAL data.frame with GO id → human-readable term name.
-#                   If NULL and GO.db is installed, uses GO.db; otherwise GO IDs
-#                   are returned as the Description.
-#   ontology      : "BP" (default), "MF", or "CC"
-#   pvalueCutoff  : adjusted-p cutoff for the returned set (default 0.05)
-#   minGSSize     : minimum genes annotated to a term (default 10)
-#   maxGSSize     : maximum genes annotated to a term (default 500)
+# enrichGO_offline
 enrichGO_offline <- function(gene, universe, go_map,
                              go_term_names = NULL,
                              ontology      = "BP",
@@ -275,7 +212,7 @@ enrichGO_offline <- function(gene, universe, go_map,
   out <- out[!is.na(out$pvalue) & out$Count > 0, , drop = FALSE]
   if (!nrow(out)) return(out)
   out$p.adjust <- p.adjust(out$pvalue, method = "BH")
-  out$qvalue   <- out$p.adjust   # clusterProfiler reports qvalue; BH used as proxy
+  out$qvalue   <- out$p.adjust
   # Term name lookup
   if (is.null(go_term_names) && requireNamespace("GO.db", quietly = TRUE)) {
     term_lookup <- AnnotationDbi::select(GO.db::GO.db,
@@ -297,11 +234,7 @@ enrichGO_offline <- function(gene, universe, go_map,
   out
 }
 
-
-# ---- TFLink / count-matrix resolution ---------------------------------------
-# The merged TFLink x count matrix ships gzipped in the GitHub repo
-# (data/reference/RNAseq_to_TF_Targets.csv.gz, ~6 MB) because the plain CSV is
-# ~79 MB. R reads .gz transparently, so callers just need the right filename.
+# TFLink / count-matrix resolution
 resolve_tflink_path <- function() {
   for (p in c("data/reference/RNAseq_to_TF_Targets.csv",
               "data/reference/RNAseq_to_TF_Targets.csv.gz")) {

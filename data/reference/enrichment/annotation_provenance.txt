@@ -1,0 +1,21 @@
+built 2026-12-04
+GO ontology: go-basic.obo data-version releases/2026-07-26 (is_a + part_of propagation within aspect)
+GO annotations: goa_worm.gaf.gz (EBI GOA C. elegans) date-generated 2026-11-04 14:58; go-version http://purl.obolibrary.org/obo/go/releases/2026-10-23/extensions/go-plus.ofn
+KEGG: repo data/reference/kegg_cel_pathway_to_gene.csv / kegg_cel_pathway_names.csv (clusterProfiler::download_KEGG('cel'))
+C_missing: 7
+C_not: 1
+C_rows: 34161
+F_not: 42
+F_rows: 35902
+GO:BP_genes: 9615
+GO:BP_terms: 5467
+GO:CC_genes: 10340
+GO:CC_terms: 1183
+GO:MF_genes: 9916
+GO:MF_terms: 2794
+KEGG_genes: 3538
+KEGG_terms: 152
+P_not: 27
+P_rows: 38296
+TF_genes: 13536
+TF_terms: 255

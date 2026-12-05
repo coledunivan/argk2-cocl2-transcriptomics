@@ -1,0 +1,8 @@
+tag,contrast,model_terms,shrinkage,n_tested,n_padj05,n_DEG,n_up,n_down
+N2treated_vs_N2untreated,N2 treated vs N2 untreated,T,apeglm,12104,3171,1842,1031,811
+RB2060treated_vs_RB2060untreated,argk-2(-/-) treated vs argk-2(-/-) untreated,T + GxT,ashr,12104,2774,1349,770,579
+RB2060untreated_vs_N2untreated,argk-2(-/-) untreated vs N2 untreated,G,apeglm,12866,589,218,126,92
+RB2060treated_vs_N2treated,argk-2(-/-) treated vs N2 treated,G + GxT,ashr,13120,379,74,44,30
+RB2060treated_vs_N2untreated,argk-2(-/-) treated vs N2 untreated,G + T + GxT,ashr,11850,2655,1570,877,693
+N2treated_vs_RB2060untreated,N2 treated vs argk-2(-/-) untreated,T - G,ashr,12104,2588,1575,919,656
+GxE_interaction_term,G x E interaction term (argk-2 CoCl2 response minus N2 CoCl2 response),GxT,apeglm,12612,382,184,42,142
