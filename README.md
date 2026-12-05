@@ -2,8 +2,8 @@
 
 Code and processed data for Dunivan & Fausett.
 
-Bulk RNA-seq of N2, *argk-2(ok2723)* (RB2060) and *argk-4(ok3602)* (RB2598) with and
-without acute CoCl₂ exposure, plus qPCR validation.
+Bulk RNA-seq analysis stress atlas of N2, *argk-2(ok2723)* (RB2060) and *argk-4(ok3602)* (RB2598) with and
+without acute CoCl₂  exposure.
 
 ## Data
 
